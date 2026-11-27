@@ -60,3 +60,14 @@ test('slugs are checked before any request', async () => {
   globalThis.fetch = (() => { throw new Error('no request expected'); }) as typeof fetch;
   assert.equal(await getRecordBySlug('wknd-adventure', '../secrets', { folder: 'adventures', config }), null);
 });
+
+test('markup attributes come from the schema', async () => {
+  const { editable, paragraphs } = await import('../src/lib/sc.ts');
+  const a = editable('wknd-adventure');
+  assert.deepEqual(a.record({ path: '/app/adventures/x', title: 'X' }), {
+    'data-content-path': '/app/adventures/x', 'data-aue-model': 'wknd-adventure', 'data-aue-label': 'X',
+  });
+  assert.deepEqual(a.field('detail'), { 'data-aue-prop': 'detail', 'data-aue-type': 'richtext', 'data-aue-label': 'Detail' });
+  assert.equal(a.field('image')['data-aue-type'], 'media');
+  assert.deepEqual(paragraphs('one\n\n two \n\n\n'), ['one', 'two']);
+});

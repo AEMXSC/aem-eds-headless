@@ -1,3 +1,5 @@
+import AdventureCard from '@/components/AdventureCard';
+import FieldNoteItem from '@/components/FieldNoteItem';
 import { getAdventures, getFieldNotes } from '@/lib/content';
 import { tierOf } from '@/lib/sc';
 
@@ -13,19 +15,25 @@ export default async function Home({ searchParams }: PageProps) {
     <>
       <section className="intro">
         <h1>WKND Adventures</h1>
-        <p>Guided trips and field notes, read from AEM structured content on the server.</p>
+        <p>Guided trips and field notes from people who have walked, paddled and ridden them.</p>
       </section>
-      <section className="section">
-        <h2>Adventures</h2>
-        <ul>
-          {adventures.map((a) => <li key={a.path}>{a.data.headline}</li>)}
-        </ul>
+
+      <section className="section" aria-labelledby="adventures">
+        <h2 id="adventures">Adventures</h2>
+        {adventures.length ? (
+          <div className="grid">
+            {adventures.map((adventure) => <AdventureCard key={adventure.path} adventure={adventure} tier={tier} />)}
+          </div>
+        ) : <p className="empty">No adventures are published yet.</p>}
       </section>
-      <section className="section">
-        <h2>Field notes</h2>
-        <ul>
-          {notes.map((n) => <li key={n.path}>{n.data.headline}</li>)}
-        </ul>
+
+      <section className="section" aria-labelledby="field-notes">
+        <h2 id="field-notes">Field notes</h2>
+        {notes.length ? (
+          <ul className="notes">
+            {notes.map((note) => <FieldNoteItem key={note.path} note={note} />)}
+          </ul>
+        ) : <p className="empty">No field notes are published yet.</p>}
       </section>
     </>
   );

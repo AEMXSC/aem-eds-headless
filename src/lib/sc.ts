@@ -11,7 +11,9 @@
  * before the index catches up, and an unpublished record (404) is dropped.
  * Never POST to query.json: a POST rebuilds the index.
  */
-import type { SchemaData, SchemaName } from './schemas.gen.ts';
+import {
+  SCHEMAS, type FieldInfo, type SchemaData, type SchemaName,
+} from './schemas.gen.ts';
 
 export type Tier = 'live' | 'preview';
 
@@ -163,4 +165,55 @@ export async function listRecords<S extends SchemaName>(
     }
   }));
   return records.filter((r): r is ScRecord<S> => r !== null);
+}
+
+/* ---- Markup for SC Studio (chapter 4) ----
+ * SC Studio finds content by two attributes, the same ones Universal Editor uses:
+ *   data-content-path  on the element that shows one record (its DA path)
+ *   data-aue-prop      on each element that shows one field of it
+ * editable() writes them from the schema, so a field name the schema doesn't have is a compile
+ * error, and each field's label and editing kind come from the schema too.
+ *
+ *   const a = editable('wknd-adventure');
+ *   <article {...a.record(adventure)}>
+ *     <h3 {...a.field('headline')}>{adventure.data.headline}</h3>
+ *   </article>
+ */
+
+export type FieldName<S extends SchemaName> = Extract<keyof SchemaData[S], string>;
+
+export interface RecordAttributes {
+  readonly 'data-content-path': string;
+  readonly 'data-aue-model': string;
+  readonly 'data-aue-label'?: string;
+}
+
+export interface FieldAttributes {
+  readonly 'data-aue-prop': string;
+  readonly 'data-aue-type': FieldInfo['kind'];
+  readonly 'data-aue-label': string;
+}
+
+export function editable<S extends SchemaName>(schema: S) {
+  const fields = SCHEMAS[schema].fields as Readonly<Record<string, FieldInfo>>;
+  return {
+    /** on the element that shows the record */
+    record(rec: { readonly path: string; readonly title?: string }): RecordAttributes {
+      return {
+        'data-content-path': rec.path,
+        'data-aue-model': schema,
+        ...(rec.title ? { 'data-aue-label': rec.title } : {}),
+      };
+    },
+    /** on the element that shows one field's value */
+    field(name: FieldName<S>): FieldAttributes {
+      const info = fields[name];
+      return { 'data-aue-prop': name, 'data-aue-type': info.kind, 'data-aue-label': info.label };
+    },
+  };
+}
+
+/** Long text as authored: a blank line starts a new paragraph. Render each as a <p>. */
+export function paragraphs(text: string | undefined): string[] {
+  return (text ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 }
