@@ -13,6 +13,11 @@ edit it in context, the way Universal Editor works for Content Fragments.
 This repo is a step-by-step tutorial (six chapters, each ending at a git tag) and a reference
 app you can copy from. It uses the WKND sample content, like Adobe's AEM Headless tutorials.
 
+![The tutorial app open in SC Studio: the Patagonia card's headline is selected in the app, and the rail on the right shows the record's form with Headline highlighted](docs/images/studio-select.jpg)
+
+**Using a coding agent?** Point it at this repo and give it access first:
+[Set it up with a coding agent](docs/setup-with-an-agent.md).
+
 > **Status:** a reference pattern from AEM Expert Solution Consulting. The Structured Content
 > API it reads (`sc-api`, `da-sc`) is an experimental Adobe worker, and SC Studio is an XSC tool,
 > not a shipped Adobe product. Both are isolated (`src/lib/sc.ts`, two tags in the layout) so
@@ -57,7 +62,8 @@ Start from any chapter: `git checkout ch3-end`. Compare your work with a chapter
 `git diff ch4-end`.
 
 Reference: [Best practices checklist](docs/reference/best-practices.md) ·
-[SC Studio and your app](docs/reference/studio.md)
+[SC Studio and your app](docs/reference/studio.md) ·
+[Set it up with a coding agent](docs/setup-with-an-agent.md)
 
 ## What's different from the Universal Editor tutorial
 
@@ -90,6 +96,7 @@ your layout.
 | `npm run dev` / `build` / `start` | Next.js |
 | `npm run schemas` | regenerate `src/lib/schemas.gen.ts` (`-- --check` for CI) |
 | `npm run seed` | put the schemas and WKND records into your DA site (`SC_ORG`, `SC_SITE`) |
+| `npm run setup:site` | add the `editor.path` and `channels` config rows (dry run; `-- --apply` saves) |
 | `npm run check:editable` | check the editing markup on the running app (`APP_URL`) |
 | `npm run check:crawlable` | check every published record is readable without JavaScript (`APP_URL`) |
 | `npm test` / `npm run typecheck` | unit tests / TypeScript |

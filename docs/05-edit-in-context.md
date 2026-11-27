@@ -68,12 +68,38 @@ It exits with 1 on errors, so you can run it in CI against a preview deployment:
 
 ## 3. Open the app in SC Studio
 
-1. Go to `https://da.live/app/aemxsc/sc-studio/studio`.
-2. Type `localhost:3000` in the address bar at the top and press Enter.
-3. Click a headline. The rail opens that record with **Headline** selected.
-4. Type in the headline. The form follows; other places showing the same record update too.
-5. Click an image: the rail shows the image card. Pick one from AEM Assets or upload one.
-6. **Publish** (top right) → **Preview**, then reload `http://localhost:3000/?tier=preview`.
+**Open it.** Go to `https://da.live/app/aemxsc/sc-studio/studio`, type `localhost:3000` in the
+address bar at the top left and press Enter. SC Studio opens your app in Edit mode; the rail on
+the right waits for a selection.
+
+![SC Studio with the tutorial app open: the address bar shows localhost:3000, the app fills the canvas, and the rail says Nothing selected](images/studio-open.jpg)
+
+**Select a field.** Click the Patagonia headline. SC Studio outlines the record, labels the field
+(**Headline**, from the schema's `title`), and the rail opens the record with that field
+highlighted. The breadcrumb shows the record's title, **Patagonia W Trek**.
+
+![The Patagonia card outlined with a Headline label in the app, and the rail showing the record's form with Headline highlighted](images/studio-select.jpg)
+
+**Type in place.** The headline is now editable right in the app. Type ` this autumn`: the form
+field follows as you type, and the record saves to DA. Every other place on the page that shows
+this record updates too. **Esc** puts the text back; undo and redo are top left.
+
+![The headline in the app reads "Walk the W Circuit in Torres del Paine this autumn", and the Headline field in the rail shows the same text](images/studio-inline.jpg)
+
+**Change an image.** Click the photo. The rail shows the image card (thumbnail and file name):
+click it to open AEM Assets (Content Advisor) where the image lives, or ✕ and **+ Add** to upload
+one from your computer. The app's `<img>` changes as soon as you pick.
+
+![The Patagonia photo selected in the app with an Image URL label, and the rail's image card showing the trekking-adventure.jpg thumbnail](images/studio-image.jpg)
+
+**Publish.** **Publish** (top right) lists the records on the page that changed. Pick **Preview**
+or **Live** and publish. Then reload `http://localhost:3000/?tier=preview` (or the live app) to
+see it outside SC Studio.
+
+![The Publish dialog with Preview and Live destinations, Live selected, and 1 item to publish](images/studio-publish.png)
+
+**▶ Preview mode** (next to the pencil) hides the rail and lets clicks through, so you can use the
+app as visitors do. The device button switches between desktop, tablet and phone widths.
 
 Editing your own site needs:
 

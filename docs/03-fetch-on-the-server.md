@@ -81,7 +81,11 @@ export default async function Home({ searchParams }: PageProps) {
 npm run dev
 ```
 
-- `http://localhost:3000/` lists five adventures and three field notes.
+- `http://localhost:3000/` lists five adventures and three field notes. (At the end of
+  chapter 4 it looks like this:)
+
+  ![The WKND Adventures home page: a heading, then cards for the Patagonia, Costa Rica and Lofoten adventures](images/app-home.jpg)
+
 - View the page source: the headlines are in the HTML.
 - `npm test` passes (the reads are tested with a mocked `fetch`).
 

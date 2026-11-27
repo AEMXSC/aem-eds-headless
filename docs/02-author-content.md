@@ -17,6 +17,15 @@ their schema, add one row to your **org** config (`https://da.live/config#/<org>
 |---|---|
 | `editor.path` | `/<org>/<site>/wknd-next=https://da.live/app/aemsites/sc-editor/form#` |
 
+Or let the setup script add it (it shows the change first, and saves only with `--apply`):
+
+```bash
+SC_ORG=<org> SC_SITE=<site> npm run setup:site            # dry run
+SC_ORG=<org> SC_SITE=<site> npm run setup:site -- --apply
+```
+
+Use `--editor=studio` to open records in SC Studio instead of the form editor.
+
 Now clicking a record in `https://da.live/#/<org>/<site>/wknd-next/adventures` opens the form.
 The form is the schema: labels, required fields, length limits and choices all come from it.
 
@@ -56,7 +65,8 @@ SC Studio (chapter 5) only edits apps the site lists. Add a sheet named `channel
 |---|---|
 | WKND app | `https://your-app.vercel.app/` |
 
-`localhost` is always allowed, so you can skip this until you deploy.
+`localhost` is always allowed, so you can skip this until you deploy. Then:
+`npm run setup:site -- --app-url=https://your-app.vercel.app --apply`.
 
 ## Check it works
 

@@ -16,6 +16,28 @@ or using it to make another app editable with AEM Edge Delivery structured conte
 - Before finishing: `npm test`, `npm run typecheck`, and with the app running,
   `npm run check:editable` and `npm run check:crawlable`.
 
+## Access
+
+Writing to DA needs the human's sign-in. If a step needs access you don't have (a DA token, DA
+config rights, a host login), stop and tell the human the exact command to run, e.g.
+`npx github:adobe-rnd/da-auth-helper token`. Don't look for other ways in, and don't read
+`~/.aem/` yourself: the scripts read the token. See `docs/setup-with-an-agent.md`.
+
+## Task: set up a DA site for this repo
+
+Ask for the DA org and site first, and suggest a sandbox site over production.
+
+1. `npm install`, `npm run schemas`, `npm test`.
+2. Ask the human to run `npx github:adobe-rnd/da-auth-helper token` (browser sign-in).
+3. `SC_ORG=<org> SC_SITE=<site> npm run seed -- --dry-run`; show the plan; then run it without
+   `--dry-run`, adding `--build-index` only if the site has never had its query index built.
+4. `SC_ORG=<org> SC_SITE=<site> npm run setup:site`; show the plan; then `-- --apply`.
+5. Write `.env.local` with `SC_ORG`, `SC_SITE` (and `SC_ROOT` if not `/wknd-next`).
+6. `npm run dev`, then `npm run check:editable` and `npm run check:crawlable`.
+   Check: both report no errors; the home page shows the seeded records.
+7. Deploying (only when asked): deploy, set the same variables plus `SITE_URL` on the host, then
+   `npm run setup:site -- --app-url=<https url> --apply`, and run both checks with `APP_URL=<url>`.
+
 ## Task: make an existing Next.js app editable in SC Studio
 
 Follow these steps in order; each has a check.
