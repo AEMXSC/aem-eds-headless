@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/",
     "schemas": "node scripts/gen-schemas.mjs",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "check:editable": "node scripts/check-editable.mjs"
   },
   "dependencies": {
     "next": "^15.3.0",
