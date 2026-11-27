@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Tutorial and reference app: Next.js on AEM Edge Delivery structured content, editable in context with SC Studio.",
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,7 +12,8 @@
     "test": "node --test tests/",
     "schemas": "node scripts/gen-schemas.mjs",
     "seed": "node scripts/seed.mjs",
-    "check:editable": "node scripts/check-editable.mjs"
+    "check:editable": "node scripts/check-editable.mjs",
+    "check:crawlable": "node scripts/check-crawlable.mjs"
   },
   "dependencies": {
     "next": "^15.3.0",

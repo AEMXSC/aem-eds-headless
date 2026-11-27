@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { scConfig } from '@/lib/sc';
+import { siteUrl } from '@/lib/site';
 import './globals.css';
 
 const sc = scConfig();
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: 'WKND Adventures',
   description: 'Guided adventures and field notes from the WKND team.',
   // SC Studio reads this to know which DA site the page's records come from

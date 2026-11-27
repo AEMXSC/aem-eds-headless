@@ -1,6 +1,8 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getAdventure } from '@/lib/content';
+import { getAdventure, type Adventure } from '@/lib/content';
 import { editable, paragraphs, tierOf } from '@/lib/sc';
+import { jsonLd, siteUrl, summary } from '@/lib/site';
 
 const a = editable('wknd-adventure');
 
@@ -9,14 +11,53 @@ interface PageProps {
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function AdventurePage({ params, searchParams }: PageProps) {
+async function load({ params, searchParams }: PageProps) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const adventure = await getAdventure(slug, tierOf(query.tier));
+  const tier = tierOf(query.tier);
+  return { adventure: await getAdventure(slug, tier), tier };
+}
+
+// Title, description, canonical URL and social image from the record. Preview pages are noindex.
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const { adventure, tier } = await load(props);
+  if (!adventure) return {};
+  const { data } = adventure;
+  return {
+    title: `${data.headline} | WKND Adventures`,
+    description: summary(data.detail),
+    alternates: { canonical: `/adventures/${adventure.slug}` },
+    openGraph: {
+      title: data.headline,
+      description: summary(data.detail),
+      ...(data.image ? { images: [{ url: data.image, alt: data.imageAlt ?? '' }] } : {}),
+    },
+    ...(tier === 'preview' ? { robots: { index: false, follow: false } } : {}),
+  };
+}
+
+// schema.org TouristTrip: what search engines and AI assistants read as structured facts
+function structuredData(adventure: Adventure) {
+  const { data } = adventure;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'TouristTrip',
+    name: data.headline,
+    description: data.detail ? paragraphs(data.detail).join(' ') : undefined,
+    image: data.image || undefined,
+    url: `${siteUrl()}/adventures/${adventure.slug}`,
+    provider: { '@type': 'Organization', name: 'WKND Adventures' },
+    ...(data.ctaUrl ? { offers: { '@type': 'Offer', url: data.ctaUrl } } : {}),
+  };
+}
+
+export default async function AdventurePage(props: PageProps) {
+  const { adventure } = await load(props);
   if (!adventure) notFound();
   const { data } = adventure;
 
   return (
     <article className="adventure" {...a.record(adventure)}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(adventure)) }} />
       {data.image ? <img className="adventure-hero" {...a.field('image')} src={data.image} alt={data.imageAlt ?? ''} /> : null}
       <div className="adventure-text">
         {data.pretitle ? <p className="pretitle" {...a.field('pretitle')}>{data.pretitle}</p> : null}
