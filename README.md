@@ -1,0 +1,122 @@
+# aem-eds-headless
+
+Build a **Next.js** app on **AEM Edge Delivery Services structured content**, and let authors
+edit it in context, the way Universal Editor works for Content Fragments.
+
+- **Authors** edit records in Experience Workspace: in a form, or right inside your running app
+  with SC Studio (click a headline and type).
+- **Developers** add one file and two tags to their app. The JSON Schema in DA is the only
+  content model; types and editing markup come from it.
+- **Visitors, search engines and AI assistants** get server-rendered pages with the content in
+  the HTML, structured data and a sitemap.
+
+This repo is a step-by-step tutorial (six chapters, each ending at a git tag) and a reference
+app you can copy from. It uses the WKND sample content, like Adobe's AEM Headless tutorials.
+
+> **Status:** a reference pattern from AEM Expert Solution Consulting. The Structured Content
+> API it reads (`sc-api`, `da-sc`) is an experimental Adobe worker, and SC Studio is an XSC tool,
+> not a shipped Adobe product. Both are isolated (`src/lib/sc.ts`, two tags in the layout) so
+> they can be swapped as the product APIs evolve.
+
+## Quickstart (10 minutes)
+
+Needs Node.js 22.18 or newer.
+
+```bash
+git clone https://github.com/AEMXSC/aem-eds-headless.git
+cd aem-eds-headless
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000/`: five adventures and three field notes, read from published
+records on the shared `aemxsc/wknd-adventures` site.
+
+Then edit them in place:
+
+1. Open `https://da.live/app/aemxsc/sc-studio/studio`.
+2. Type `localhost:3000` in the address bar and press Enter.
+3. Click a headline and type.
+
+Editing the shared site needs edit rights on it. To use your own DA site, follow
+[chapter 1](docs/01-model-content.md#3-optional-now-put-the-model-in-your-own-da-site) and set
+`SC_ORG` / `SC_SITE` in `.env.local` (see `.env.example`).
+
+## The tutorial
+
+| Chapter | You will | Ends at |
+|---|---|---|
+| [1. Model your content](docs/01-model-content.md) | Write JSON Schemas, generate types, seed your DA site | `ch1-end` |
+| [2. Author content in Experience Workspace](docs/02-author-content.md) | Edit, preview and publish records; list your app in `channels` | `ch2-end` |
+| [3. Fetch records on the server](docs/03-fetch-on-the-server.md) | Read records in server components with `sc.ts`; tiers and caching | `ch3-end` |
+| [4. Render with one helper](docs/04-render-with-one-helper.md) | Mark records and fields with `editable()`; a page per record | `ch4-end` |
+| [5. Edit in context with SC Studio](docs/05-edit-in-context.md) | Add two tags, run `check:editable`, edit in place | `ch5-end` |
+| [6. Go live and get found](docs/06-go-live.md) | Metadata, JSON-LD, sitemap; prove it with `check:crawlable`; deploy | `ch6-end` |
+
+Start from any chapter: `git checkout ch3-end`. Compare your work with a chapter's end:
+`git diff ch4-end`.
+
+Reference: [Best practices checklist](docs/reference/best-practices.md) ·
+[SC Studio and your app](docs/reference/studio.md)
+
+## What's different from the Universal Editor tutorial
+
+| | Universal Editor + Content Fragments | This repo |
+|---|---|---|
+| Content model | a CF model in AEM, plus `component-models.json`, `component-definition.json`, `component-filters.json` | one JSON Schema in DA |
+| Editing markup | `data-aue-*` typed by hand | `editable()` writes it from the schema; a wrong field name doesn't compile |
+| Checking the markup | in the editor, by hand | `npm run check:editable`, in CI |
+| AI and search readability | not covered | server rendering, JSON-LD, sitemap, and `npm run check:crawlable` |
+| Coding agents | not covered | [`AGENTS.md`](AGENTS.md): "make this app editable" is a repeatable prompt |
+
+## Use it in your own Next.js app
+
+Copy these, then follow chapters 4 to 6:
+
+| File | What it is |
+|---|---|
+| `src/lib/sc.ts` | reads records (server-side) and writes the editing markup; no dependencies |
+| `scripts/gen-schemas.mjs`, `scripts/lib/schema.mjs` | generate `src/lib/schemas.gen.ts` from your schemas |
+| `scripts/check-editable.mjs`, `scripts/check-crawlable.mjs`, `scripts/lib/*.mjs` | the two checks |
+| `content/schemas/*.schema.json` | your schemas (the same files you save in DA) |
+
+Add the two tags from [chapter 5](docs/05-edit-in-context.md#1-add-two-tags-to-the-layout) to
+your layout.
+
+## Scripts
+
+| Command | Does |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run schemas` | regenerate `src/lib/schemas.gen.ts` (`-- --check` for CI) |
+| `npm run seed` | put the schemas and WKND records into your DA site (`SC_ORG`, `SC_SITE`) |
+| `npm run check:editable` | check the editing markup on the running app (`APP_URL`) |
+| `npm run check:crawlable` | check every published record is readable without JavaScript (`APP_URL`) |
+| `npm test` / `npm run typecheck` | unit tests / TypeScript |
+
+## Repo layout
+
+```text
+content/schemas/     JSON Schemas (the content model)
+content/records/     WKND sample records, for npm run seed
+src/lib/sc.ts        reads records; editable() markup
+src/lib/schemas.gen.ts  generated: types, labels, editing kinds
+src/lib/content.ts   the app's queries
+src/lib/site.ts      site URL, descriptions, JSON-LD helper
+src/app/             pages, sitemap, robots
+src/components/      AdventureCard, FieldNoteItem
+scripts/             generator, seed, checks
+docs/                the tutorial and reference
+```
+
+## Related
+
+- [AEMXSC/sc-studio](https://github.com/AEMXSC/sc-studio): SC Studio, the in-context editor.
+- [AEMXSC/wknd-next](https://github.com/AEMXSC/wknd-next): the full WKND demo, with Content
+  Fragment and structured content modes, personas and live trail alerts.
+- [AEM Headless OpenAPI tutorial](https://experienceleague.adobe.com/en/docs/experience-manager-learn/getting-started-with-aem-headless/open-api/basic/5-universal-editor):
+  the Content Fragment + Universal Editor counterpart.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
