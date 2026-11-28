@@ -71,7 +71,12 @@ SC Studio (chapter 5) only edits apps the site lists. Add a sheet named `channel
 | WKND app | `https://your-app.vercel.app/` |
 
 `localhost` is always allowed, so you can skip this until you deploy. Then:
-`npm run setup:site -- --app-url=https://your-app.vercel.app --apply`.
+`npm run setup:site -- --app-url=https://your-app.vercel.app --title="WKND app" --apply`.
+
+> **If your site already has a `previews` sheet, add the row there instead** (columns `schema`,
+> `label`, `url`, `device`; `url` may use `{slug}`, `{path}` and `{tier}`). SC Studio reads
+> `channels` first and only falls back to `previews`, so creating a `channels` sheet next to an
+> existing `previews` one hides every previews row. `setup:site` follows the same rule.
 
 ## Check it works
 

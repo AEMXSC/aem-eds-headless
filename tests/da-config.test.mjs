@@ -48,3 +48,19 @@ test('an empty or single-sheet config becomes multi-sheet', () => {
   assert.deepEqual(asMultiSheet(null)[':names'], []);
   assert.deepEqual(asMultiSheet({ data: [{ key: 'a', value: 'b' }] }).data.data, [{ key: 'a', value: 'b' }]);
 });
+
+test('apps go to the sheet SC Studio reads: channels, else an existing previews', async () => {
+  const { channelSheet, appRow } = await import('../scripts/lib/da-config.mjs');
+  assert.equal(channelSheet(null), 'channels');
+  assert.equal(channelSheet({ previews: { data: [] } }), 'previews');
+  assert.equal(channelSheet({ previews: { data: [] }, channels: { data: [] } }), 'channels');
+  assert.deepEqual(appRow('previews', 'https://a.example/x', 'App'), { label: 'App', url: 'https://a.example/', device: 'desktop' });
+  assert.deepEqual(appRow('channels', 'https://a.example/'), { title: 'WKND app', url: 'https://a.example/' });
+});
+
+test('an editor already chosen for the folder is found, so setup keeps it', async () => {
+  const { existingEditorPath } = await import('../scripts/lib/da-config.mjs');
+  const raw = { data: [{ key: 'editor.path', value: '/o/s/wknd-next=https://da.live/app/aemxsc/sc-studio/studio#' }] };
+  assert.match(existingEditorPath(raw, site).value, /sc-studio/);
+  assert.equal(existingEditorPath(raw, { ...site, root: '/other' }), null);
+});

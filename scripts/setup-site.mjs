@@ -2,7 +2,10 @@
 /**
  * Adds the two config rows this app needs to your DA org and site, leaving everything else as is:
  *   - org config, sheet data:  editor.path  /<org>/<site><SC_ROOT>=<editor>   (chapter 2)
+ *     only when the folder has none: an editor someone already chose is kept unless --editor is given
  *   - site config, channels:   your deployed app's address, so SC Studio can edit it (chapter 5)
+ *     in the "previews" sheet instead when the site has one and no "channels" sheet, because
+ *     SC Studio reads "channels" first and a new one would hide every previews row
  *
  * Dry run by default: it shows the changes. Add --apply to save them.
  *
@@ -11,6 +14,7 @@
  *
  * Options: --editor=form (DA's form editor, default) or --editor=studio (SC Studio)
  *          --app-url=<https url>  add a channels row for that app
+ *          --title=<name>         the row's title (default "WKND app")
  * Auth: DA_TOKEN, or ~/.aem/da-token.json from `npx github:adobe-rnd/da-auth-helper token`.
  * Writing needs the right to edit your DA org and site config.
  */
@@ -18,7 +22,7 @@ import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import {
-  channelKey, channelRow, editorPathKey, editorPathRow, upsertRows,
+  appRow, channelKey, channelSheet, editorPathKey, editorPathRow, existingEditorPath, upsertRows,
 } from './lib/da-config.mjs';
 
 const DA_ADMIN = 'https://admin.da.live';
@@ -60,11 +64,24 @@ async function main() {
 
   const plans = [];
   const orgConfig = await readConfig(`/${org}/`, auth);
-  plans.push({ path: `/${org}/`, ...upsertRows(orgConfig, 'data', [editorPathRow({ org, site, root }, arg('editor') || 'form')], editorPathKey) });
+  const current = existingEditorPath(orgConfig, { org, site, root });
+  if (current && !arg('editor')) {
+    // someone already chose an editor for this folder (SC Studio, say): keep it
+    console.log(`ok   /${org}/: editor.path already set (${String(current.value).split('=').slice(1).join('=')}); pass --editor to change it`);
+  } else {
+    plans.push({ path: `/${org}/`, ...upsertRows(orgConfig, 'data', [editorPathRow({ org, site, root }, arg('editor') || 'form')], editorPathKey) });
+  }
   const appUrl = arg('app-url');
   if (appUrl) {
     const siteConfig = await readConfig(`/${org}/${site}/`, auth);
-    plans.push({ path: `/${org}/${site}/`, ...upsertRows(siteConfig, 'channels', [channelRow(appUrl)], channelKey) });
+    const sheet = channelSheet(siteConfig);
+    const row = appRow(sheet, appUrl, arg('title'));
+    // any row for this app's address already lets SC Studio edit it: add, never rewrite rows
+    if ((siteConfig?.[sheet]?.data ?? []).some((r) => channelKey(r) === channelKey(row))) {
+      console.log(`ok   /${org}/${site}/: ${sheet} already lists ${row.url}`);
+    } else {
+      plans.push({ path: `/${org}/${site}/`, ...upsertRows(siteConfig, sheet, [row], channelKey) });
+    }
   }
 
   for (const { path, config, changes } of plans) {

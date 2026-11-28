@@ -28,8 +28,10 @@ and module scripts need them.
 
 ## Who can edit
 
-The app's origin must match a `url` in the site's `channels` sheet (site config). `localhost`
-and `127.0.0.1` are always allowed. Any other app opens read-only, with a message.
+The app's origin must match a `url` in the site's `channels` sheet (site config), or in its
+`previews` sheet when there is no `channels` sheet. SC Studio reads only one of them, so don't
+add a `channels` sheet to a site that already lists its apps in `previews`. `localhost` and
+`127.0.0.1` are always allowed. Any other app opens read-only, with a message.
 
 ## Messages
 
