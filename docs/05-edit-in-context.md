@@ -118,4 +118,6 @@ Editing your own site needs:
 
 Your app's code is never touched: SC Studio only writes records.
 
+**This chapter's changes:** [`ch4-end...ch5-end`](https://github.com/AEMXSC/aem-eds-headless/compare/ch4-end...ch5-end)
+
 **Next:** [Chapter 6: Go live and get found](06-go-live.md)

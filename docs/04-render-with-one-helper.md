@@ -71,6 +71,8 @@ if (!adventure) notFound();
 ```
 
 A page per record gives each adventure a URL that search engines and AI assistants can cite.
+
+![The Patagonia adventure page at /adventures/patagonia-w-trek: a wide photo, the tag, the headline, the detail text and a Plan this trek button](images/adventure-page.jpg)
 `getRecordBySlug` accepts only a slug (`a-z`, `0-9`, `-`), so a URL can't reach other folders.
 
 ## Check it works
@@ -79,5 +81,7 @@ A page per record gives each adventure a URL that search engines and AI assistan
   `/adventures/<slug>`.
 - View the source of an adventure page: `data-content-path` and `data-aue-prop` are there.
 - `npm run typecheck` passes; misspell a field in `AdventureCard.tsx` and it fails.
+
+**This chapter's changes:** [`ch3-end...ch4-end`](https://github.com/AEMXSC/aem-eds-headless/compare/ch3-end...ch4-end)
 
 **Next:** [Chapter 5: Edit in context with SC Studio](05-edit-in-context.md)

@@ -85,5 +85,7 @@ APP_URL=https://your-app.vercel.app/ npm run check:crawlable
 | This app's cached read expires | within 60 seconds (`LIVE_REVALIDATE_SECONDS`) |
 | Crawlers | on their next visit; the sitemap tells them what exists |
 
+**This chapter's changes:** [`ch5-end...ch6-end`](https://github.com/AEMXSC/aem-eds-headless/compare/ch5-end...ch6-end)
+
 **Done.** See [Best practices](reference/best-practices.md) for the checklist to use on your
 own app.

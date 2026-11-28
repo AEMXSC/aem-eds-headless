@@ -31,9 +31,13 @@ export interface ScConfig {
   readonly bridge: string;
 }
 
-const env = (name: string, fallback: string): string => process.env[name]?.trim() || fallback;
+type EnvVars = Readonly<Record<string, string | undefined>>;
+// on the server, process.env; in a browser app there is none, so pass values in (see docs/react-spa.md)
+const serverEnv = (): EnvVars => (typeof process === 'undefined' ? {} : process.env);
 
-export function scConfig(): ScConfig {
+/** The configuration, from environment variables (SC_ORG, SC_SITE…) or the values you pass. */
+export function scConfig(vars: EnvVars = serverEnv()): ScConfig {
+  const env = (name: string, fallback: string): string => vars[name]?.trim() || fallback;
   return {
     org: env('SC_ORG', 'aemxsc'),
     site: env('SC_SITE', 'wknd-adventures'),

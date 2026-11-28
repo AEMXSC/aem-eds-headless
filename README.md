@@ -17,6 +17,21 @@ app you can copy from. It uses the WKND sample content, like Adobe's AEM Headles
 
 **Using a coding agent?** Point it at this repo and give it access first:
 [Set it up with a coding agent](docs/setup-with-an-agent.md).
+**Browser-only React app (Vite, Create React App)?** It can be edited the same way:
+[Already have a browser-only React app?](docs/react-spa.md)
+
+## New to AEM? Five terms
+
+| Term | What it is |
+|---|---|
+| **DA** (Document Authoring) | Adobe's content store for AEM Edge Delivery sites, at `da.live`. Content lives in an *org* and a *site*, like `aemxsc/wknd-adventures`. |
+| **Experience Workspace** | The authoring app on `da.live` where people edit, preview and publish. |
+| **Record** | One piece of structured content (one adventure, one field note): JSON fields in DA, shaped by a schema. |
+| **Schema** | A JSON Schema in the DA site that defines a record's fields. Authors get a form from it; your app gets types. |
+| **Tier** | Which version of a record you read: `preview` (previewed by an author) or `live` (published). |
+
+**SC Studio** is the in-context editor authors use with your app (chapter 5), and **Edge
+Delivery Services** is the AEM delivery platform DA sites run on.
 
 > **Status:** a reference pattern from AEM Expert Solution Consulting. The Structured Content
 > API it reads (`sc-api`, `da-sc`) is an experimental Adobe worker, and SC Studio is an XSC tool,
@@ -34,18 +49,26 @@ npm install
 npm run dev
 ```
 
+### See it (anyone, 2 minutes)
+
 Open `http://localhost:3000/`: five adventures and three field notes, read from published
-records on the shared `aemxsc/wknd-adventures` site.
+records on the shared `aemxsc/wknd-adventures` site. No account needed.
 
-Then edit them in place:
+![The WKND Adventures home page with adventure cards](docs/images/app-home.jpg)
 
-1. Open `https://da.live/app/aemxsc/sc-studio/studio`.
-2. Type `localhost:3000` in the address bar and press Enter.
-3. Click a headline and type.
+### Edit it (needs your own DA site)
 
-Editing the shared site needs edit rights on it. To use your own DA site, follow
-[chapter 1](docs/01-model-content.md#3-optional-now-put-the-model-in-your-own-da-site) and set
-`SC_ORG` / `SC_SITE` in `.env.local` (see `.env.example`).
+Editing writes to a DA site, so you need one you can edit:
+
+1. **Get a site.** Create one at `https://da.live/start`, or ask your AEM admin for an org and
+   site to practice in.
+2. **Put the WKND model and records in it:**
+   [chapter 1, step 3](docs/01-model-content.md#3-optional-now-put-the-model-in-your-own-da-site),
+   then set `SC_ORG` and `SC_SITE` in `.env.local` (see `.env.example`) and restart `npm run dev`.
+3. **Edit in place:** open `https://da.live/app/aemxsc/sc-studio/studio`, type `localhost:3000`
+   in the address bar, press Enter, click a headline and type.
+
+(Members of the `aemxsc` DA org can skip steps 1 and 2 and edit the shared site.)
 
 ## The tutorial
 
@@ -59,11 +82,12 @@ Editing the shared site needs edit rights on it. To use your own DA site, follow
 | [6. Go live and get found](docs/06-go-live.md) | Metadata, JSON-LD, sitemap; prove it with `check:crawlable`; deploy | `ch6-end` |
 
 Start from any chapter: `git checkout ch3-end`. Compare your work with a chapter's end:
-`git diff ch4-end`.
+`git diff ch4-end`. Each chapter ends with a link to exactly what it changed on GitHub.
 
 Reference: [Best practices checklist](docs/reference/best-practices.md) ·
 [SC Studio and your app](docs/reference/studio.md) ·
-[Set it up with a coding agent](docs/setup-with-an-agent.md)
+[Set it up with a coding agent](docs/setup-with-an-agent.md) ·
+[Browser-only React apps](docs/react-spa.md)
 
 ## What's different from the Universal Editor tutorial
 

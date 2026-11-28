@@ -89,4 +89,6 @@ npm run dev
 - View the page source: the headlines are in the HTML.
 - `npm test` passes (the reads are tested with a mocked `fetch`).
 
+**This chapter's changes:** [`ch2-end...ch3-end`](https://github.com/AEMXSC/aem-eds-headless/compare/ch2-end...ch3-end)
+
 **Next:** [Chapter 4: Render with one helper](04-render-with-one-helper.md)

@@ -10,6 +10,9 @@ or using it to make another app editable with AEM Edge Delivery structured conte
   Never edit `src/lib/schemas.gen.ts` by hand.
 - Reads: only through `src/lib/sc.ts`, only on the server (server components, `generateMetadata`,
   `sitemap.ts`). Never fetch records in a client component: crawlers would see an empty page.
+- Browser-only React apps (Vite, CRA) follow `docs/react-spa.md` instead: the same `sc.ts` and
+  markup, settings passed to `scConfig({...})`, tags in `index.html`. Tell the human that AI
+  crawlers won't see the content until reads move to a server or a pre-render step.
 - Never POST to `query.json` (it rebuilds the site's index). `npm run seed -- --build-index`
   is the only place that does, once per site.
 - Never read, print or commit IMS tokens (`DA_TOKEN`, `~/.aem/da-token.json`).

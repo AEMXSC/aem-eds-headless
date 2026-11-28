@@ -71,3 +71,12 @@ test('markup attributes come from the schema', async () => {
   assert.equal(a.field('image')['data-aue-type'], 'media');
   assert.deepEqual(paragraphs('one\n\n two \n\n\n'), ['one', 'two']);
 });
+
+test('config can come from passed values (browser apps have no process.env)', async () => {
+  const { scConfig } = await import('../src/lib/sc.ts');
+  const c = scConfig({ SC_ORG: 'acme', SC_SITE: 'web', SC_ROOT: '/content/' });
+  assert.equal(c.org, 'acme');
+  assert.equal(c.site, 'web');
+  assert.equal(c.root, '/content');
+  assert.equal(c.tier, 'live');
+});

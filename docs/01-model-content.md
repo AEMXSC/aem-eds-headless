@@ -5,6 +5,9 @@ types and the editing markup from that one file.
 
 **Starts at:** tag `start` · **Ends at:** tag `ch1-end`
 
+New to DA, records or tiers? The README explains them in
+[five terms](../README.md#new-to-aem-five-terms).
+
 ## Why one file is enough
 
 With Universal Editor you describe a component four times: the Content Fragment model in AEM,
@@ -112,5 +115,7 @@ it. Never POST to `query.json` yourself: that rebuilds the whole index.
 - `npm test` passes.
 - With your own site: the record opens at
   `https://da.live/app/aemsites/sc-editor/form#/<org>/<site>/wknd-next/adventures/patagonia-w-trek`.
+
+**This chapter's changes:** [`start...ch1-end`](https://github.com/AEMXSC/aem-eds-headless/compare/start...ch1-end)
 
 **Next:** [Chapter 2: Author content in Experience Workspace](02-author-content.md)

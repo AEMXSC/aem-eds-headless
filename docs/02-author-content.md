@@ -29,6 +29,11 @@ Use `--editor=studio` to open records in SC Studio instead of the form editor.
 Now clicking a record in `https://da.live/#/<org>/<site>/wknd-next/adventures` opens the form.
 The form is the schema: labels, required fields, length limits and choices all come from it.
 
+![The Patagonia W Trek record as a form: Tag, Headline (required), Detail, Call to action, Booking URL, an image card, Image alt text and Layout](images/record-form.jpg)
+
+*The same record form, shown here in SC Studio's rail (chapter 5). DA's form editor shows the
+same fields from the same schema.*
+
 ## 2. Edit, preview, publish
 
 1. Change the **Headline** of `patagonia-w-trek` and wait for the form to save.
@@ -72,5 +77,7 @@ SC Studio (chapter 5) only edits apps the site lists. Add a sheet named `channel
 
 - The form editor opens a WKND record.
 - After **Publish**, `da-sc .../live/...` shows your new headline.
+
+**This chapter's changes:** [`ch1-end...ch2-end`](https://github.com/AEMXSC/aem-eds-headless/compare/ch1-end...ch2-end)
 
 **Next:** [Chapter 3: Fetch records on the server](03-fetch-on-the-server.md)
