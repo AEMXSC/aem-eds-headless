@@ -65,6 +65,30 @@ export function channelRow(appUrl, title = 'WKND app') {
   return { title, url: `${url.origin}/` };
 }
 
+/**
+ * Which sheet SC Studio reads the app list from: "channels", else "previews" (the same rule as
+ * SC Studio). Adding a "channels" sheet to a site that uses "previews" would hide every previews
+ * row, so an existing "previews" sheet is extended instead.
+ */
+export function channelSheet(raw) {
+  if (raw?.channels) return 'channels';
+  if (raw?.previews) return 'previews';
+  return 'channels';
+}
+
+/** The row for that sheet: channels rows have a title; previews rows a label and a device. */
+export function appRow(sheetName, appUrl, title) {
+  const row = channelRow(appUrl, title);
+  return sheetName === 'previews' ? { label: row.title, url: row.url, device: 'desktop' } : row;
+}
+
+/** Rows that already open this folder in some editor; setup leaves those alone. */
+export function existingEditorPath(raw, { org, site, root }) {
+  const folder = `/${org}/${site}${root}`;
+  const rows = asMultiSheet(raw).data?.data ?? [];
+  return rows.find((r) => r.key === 'editor.path' && String(r.value).split('=')[0] === folder) ?? null;
+}
+
 export const channelKey = (row) => {
   try {
     return new URL(row.url).origin;

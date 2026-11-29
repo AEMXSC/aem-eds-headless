@@ -13,6 +13,8 @@ edit it in context, the way Universal Editor works for Content Fragments.
 This repo is a step-by-step tutorial (six chapters, each ending at a git tag) and a reference
 app you can copy from. It uses the WKND sample content, like Adobe's AEM Headless tutorials.
 
+**Live app:** https://aem-eds-headless.vercel.app (the end of chapter 6, deployed on Vercel).
+
 ![The tutorial app open in SC Studio: the Patagonia card's headline is selected in the app, and the rail on the right shows the record's form with Headline highlighted](docs/images/studio-select.jpg)
 
 **Using a coding agent?** Point it at this repo and give it access first:
