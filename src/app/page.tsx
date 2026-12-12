@@ -31,7 +31,7 @@ export default async function Home({ searchParams }: PageProps) {
         <h2 id="field-notes">Field notes</h2>
         {notes.length ? (
           <ul className="notes">
-            {notes.map((note) => <FieldNoteItem key={note.path} note={note} />)}
+            {notes.map((note) => <FieldNoteItem key={note.path} note={note} tier={tier} />)}
           </ul>
         ) : <p className="empty">No field notes are published yet.</p>}
       </section>

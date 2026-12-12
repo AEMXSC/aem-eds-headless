@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getAdventure, type Adventure } from '@/lib/content';
-import { editable, paragraphs, tierOf } from '@/lib/sc';
+import {
+  editable, paragraphs, recordImage, tierOf, type Tier,
+} from '@/lib/sc';
 import { jsonLd, siteUrl, summary } from '@/lib/site';
 
 const a = editable('wknd-adventure');
@@ -22,6 +24,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { adventure, tier } = await load(props);
   if (!adventure) return {};
   const { data } = adventure;
+  const image = recordImage(data, tier);
   return {
     title: `${data.headline} | WKND Adventures`,
     description: summary(data.detail),
@@ -29,21 +32,21 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     openGraph: {
       title: data.headline,
       description: summary(data.detail),
-      ...(data.image ? { images: [{ url: data.image, alt: data.imageAlt ?? '' }] } : {}),
+      ...(image.src ? { images: [{ url: image.src, alt: image.alt }] } : {}),
     },
     ...(tier === 'preview' ? { robots: { index: false, follow: false } } : {}),
   };
 }
 
 // schema.org TouristTrip: what search engines and AI assistants read as structured facts
-function structuredData(adventure: Adventure) {
+function structuredData(adventure: Adventure, tier: Tier) {
   const { data } = adventure;
   return {
     '@context': 'https://schema.org',
     '@type': 'TouristTrip',
     name: data.headline,
     description: data.detail ? paragraphs(data.detail).join(' ') : undefined,
-    image: data.image || undefined,
+    image: recordImage(data, tier).src || undefined,
     url: `${siteUrl()}/adventures/${adventure.slug}`,
     provider: { '@type': 'Organization', name: 'WKND Adventures' },
     ...(data.ctaUrl ? { offers: { '@type': 'Offer', url: data.ctaUrl } } : {}),
@@ -51,14 +54,15 @@ function structuredData(adventure: Adventure) {
 }
 
 export default async function AdventurePage(props: PageProps) {
-  const { adventure } = await load(props);
+  const { adventure, tier } = await load(props);
   if (!adventure) notFound();
   const { data } = adventure;
+  const image = recordImage(data, tier);
 
   return (
     <article className="adventure" {...a.record(adventure)}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(adventure)) }} />
-      {data.image ? <img className="adventure-hero" {...a.field('image')} src={data.image} alt={data.imageAlt ?? ''} /> : null}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(adventure, tier)) }} />
+      {image.src ? <img className="adventure-hero" {...a.field('image')} src={image.src} alt={image.alt} /> : null}
       <div className="adventure-text">
         {data.pretitle ? <p className="pretitle" {...a.field('pretitle')}>{data.pretitle}</p> : null}
         <h1 {...a.field('headline')}>{data.headline}</h1>

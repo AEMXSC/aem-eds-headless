@@ -1,15 +1,16 @@
 import type { Adventure } from '@/lib/content';
 import {
-  editable, linkTo, paragraphs, type Tier,
+  editable, linkTo, paragraphs, recordImage, type Tier,
 } from '@/lib/sc';
 
 const a = editable('wknd-adventure');
 
 export default function AdventureCard({ adventure, tier }: { readonly adventure: Adventure; readonly tier: Tier }) {
   const { data } = adventure;
+  const image = recordImage(data, tier);
   return (
     <article className="card" {...a.record(adventure)}>
-      {data.image ? <img {...a.field('image')} src={data.image} alt={data.imageAlt ?? ''} loading="lazy" /> : null}
+      {image.src ? <img {...a.field('image')} src={image.src} alt={image.alt} loading="lazy" /> : null}
       <div className="card-body">
         {data.pretitle ? <p className="pretitle" {...a.field('pretitle')}>{data.pretitle}</p> : null}
         <h3>
