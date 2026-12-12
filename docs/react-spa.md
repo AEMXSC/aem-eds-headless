@@ -41,7 +41,7 @@ A browser app has no `process.env`, so pass the settings to `scConfig()`. With V
 `VITE_*` variables:
 
 ```jsx
-import { editable, listRecords, paragraphs, scConfig, tierOf } from './lib/sc';
+import { editable, listRecords, paragraphs, recordImage, scConfig, tierOf } from './lib/sc';
 
 const config = scConfig({
   SC_ORG: import.meta.env.VITE_SC_ORG,     // .env: VITE_SC_ORG=<org>
@@ -65,9 +65,10 @@ Exactly as in chapter 4:
 
 ```jsx
 const a = editable('wknd-adventure');
+const image = recordImage(data, tier, config); // { src, alt }: never use the field's value as src
 
 <article {...a.record(adventure)}>
-  <img {...a.field('image')} src={data.image} alt={data.imageAlt ?? ''} />
+  <img {...a.field('image')} src={image.src} alt={image.alt} />
   <h2 {...a.field('headline')}>{data.headline}</h2>
   <div {...a.field('detail')}>{paragraphs(data.detail).map((p) => <p key={p}>{p}</p>)}</div>
 </article>

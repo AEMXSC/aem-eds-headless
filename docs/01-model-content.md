@@ -30,28 +30,51 @@ Here, a JSON Schema in your DA site does all of it:
 {
   "title": "WKND adventure",
   "type": "object",
-  "required": ["headline"],
   "properties": {
-    "pretitle": { "type": "string", "title": "Tag", "maxLength": 40 },
-    "headline": { "type": "string", "title": "Headline", "maxLength": 100 },
-    "detail": { "type": "string", "title": "Detail", "maxLength": 400, "x-semantic-type": "long-text" },
-    "image": { "type": "string", "title": "Image URL", "pattern": "^https://" },
-    "imageAlt": { "type": "string", "title": "Image alt text", "maxLength": 160 }
-  }
+    "metadata": { "title": "Metadata", "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0" },
+    "data": {
+      "title": "Adventure",
+      "type": "object",
+      "required": ["headline"],
+      "properties": {
+        "pretitle": { "type": "string", "title": "Tag", "maxLength": 40 },
+        "headline": { "type": "string", "title": "Headline", "maxLength": 100 },
+        "detail": { "type": "string", "title": "Detail", "maxLength": 400, "x-semantic-type": "long-text" },
+        "image": { "$ref": "https://headless.adobe.net/schemas/shared/image/versions/1.1.0", "title": "Image" }
+      }
+    }
+  },
+  "required": ["metadata", "data"],
+  "additionalProperties": false
 }
 ```
 
-(Shortened: the file also has `callToAction`, `ctaUrl`, `layout`, `alert` and `order`.)
-`wknd-field-note` is a headline, a body, and an image.
+(Shortened: the file also has `$schema`, and `data` also has `callToAction`, `ctaUrl`, `layout`,
+`alert` and `order`.) `wknd-field-note` is a headline, a body, and an image.
+
+This is a **document schema**: the root describes the whole stored file, `{ metadata, data }`,
+and `data` holds the fields authors edit. It is the format Experience Workspace's schema editor
+saves and the SC SDK (`@adobe/da-sc-sdk`, 0.9) checks. A schema with the fields at the root
+still works, but the SDK warns about it. The generator reads either.
 
 Rules that keep schemas working everywhere:
 
 - **File name = schema name:** lowercase words joined by hyphens (`wknd-field-note.schema.json`).
-- **Field names:** letters, digits and `_` (`imageAlt`, not `image-alt`).
+- **Field names:** start with a letter, then letters, digits and `-` (`heroImage`, `hero-image`).
 - **`title` on every field:** it becomes the label in the form and in SC Studio.
 - **Long text:** add `"x-semantic-type": "long-text"`. A blank line in the value starts a new paragraph.
-- **Images:** name the field `image`, `heroImage`, `thumbnail`… and give it `"pattern": "^https://"`.
-  SC Studio shows these as image cards with AEM Assets and upload.
+- **Formatted text:** `"x-semantic-type": "rich-text"` stores a small HTML subset (bold, links, lists).
+  Authors edit it in SC Studio's rail, not in place, so don't mark it in the page (chapter 4); render
+  it with `dangerouslySetInnerHTML` only because the SDK sanitizes it on write and read.
+- **Images:** reference the SDK's shared Image,
+  `{ "$ref": "https://headless.adobe.net/schemas/shared/image/versions/1.1.0", "title": "Image" }`.
+  The record stores `{ "src", "alt" }`, so there is no separate alt field. Authors pick the file
+  with AEM Assets or upload, in SC Studio and in Experience Workspace's form. Only `title`,
+  `description`, `readOnly`, `default` and `required` may sit next to the `$ref`.
+  Use `file` the same way for other assets. An older model that stores the URL as a string
+  still works: chapter 4's `recordImage()` reads both.
+- **Dates:** `"format": "date"` (also `time`, `date-time`) gives authors a date picker and stores
+  `YYYY-MM-DD`. A `date-time` is UTC, `YYYY-MM-DDTHH:MM:00Z`.
 - **Choices:** use `enum`. Numbers and booleans work too; they are edited in the rail, not inline.
 
 ## 2. Generate the types
@@ -69,6 +92,8 @@ export interface WkndAdventure {
   readonly headline: string;
   /** Detail */
   readonly detail?: string;
+  /** Image */
+  readonly image?: { readonly src: string; readonly alt?: string };
   …
 }
 
@@ -78,7 +103,7 @@ export const SCHEMAS = {
     fields: {
       headline: { label: "Headline", kind: 'text', required: true },
       detail: { label: "Detail", kind: 'richtext', required: false },
-      image: { label: "Image URL", kind: 'media', required: false },
+      image: { label: "Image", kind: 'media', required: false },
       …
 ```
 
@@ -89,8 +114,10 @@ of date, for CI.
 |---|---|---|
 | `text` | a string | inline, one line |
 | `richtext` | `x-semantic-type: long-text` | inline, paragraphs |
-| `media` | an image field name | image card in the rail (AEM Assets, upload) |
+| `media` | the shared Image (or an image field name) | image card in the rail (AEM Assets, upload) |
 | `enum`, `number`, `boolean` | `enum`, `number`, `boolean` | in the rail |
+| `date` | `format`: `date`, `time`, `date-time` | in the rail |
+| `html` | `x-semantic-type: rich-text` | in the rail only |
 
 ## 3. (Optional now) Put the model in your own DA site
 

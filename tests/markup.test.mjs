@@ -57,3 +57,20 @@ test('a clean page has no errors', () => {
     <h3 data-aue-prop="headline" data-aue-type="text">H</h3></li></body>`);
   assert.deepEqual(checkMarkup(scan, schemas, 'o/s'), { errors: [], warnings: [] });
 });
+
+test('a document schema is read for its data fields; rich text is not marked', () => {
+  const doc = {
+    'wknd-adventure': {
+      type: 'object',
+      properties: {
+        metadata: { $ref: 'https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0' },
+        data: { type: 'object', properties: { headline: { type: 'string' }, body: { type: 'string', 'x-semantic-type': 'rich-text' } } },
+      },
+    },
+  };
+  const scan = scanMarkup(`${head}<body><article data-content-path="/a/x" data-aue-model="wknd-adventure">
+    <h3 data-aue-prop="headline" data-aue-type="text">H</h3><div data-aue-prop="body" data-aue-type="richtext">B</div></article></body>`);
+  const { errors, warnings } = checkMarkup(scan, doc, 'o/s');
+  assert.deepEqual(errors, []);
+  assert.match(warnings.join('\n'), /"body" is rich text\. Don't mark it/);
+});

@@ -46,7 +46,10 @@ Ask for the DA org and site first, and suggest a sandbox site over production.
 Follow these steps in order; each has a check.
 
 1. **Schemas.** Put the site's JSON Schemas in `content/schemas/` (same files as
-   `/.da/forms/schemas/` in DA). Copy `scripts/gen-schemas.mjs` and `scripts/lib/schema.mjs`,
+   `/.da/forms/schemas/` in DA). Write them as document schemas (`{ metadata, data }`, as
+   Experience Workspace's schema editor saves them), with images on the SDK's shared Image
+   (`$ref` …/schemas/shared/image/versions/1.1.0, stored as `{ src, alt }`), rich text as
+   `x-semantic-type: rich-text` and dates as `format: date`; see `docs/01-model-content.md`. Copy `scripts/gen-schemas.mjs` and `scripts/lib/schema.mjs`,
    add `"schemas": "node scripts/gen-schemas.mjs"`, run it.
    Check: `src/lib/schemas.gen.ts` exists and `tsc --noEmit` passes.
 2. **Reads.** Copy `src/lib/sc.ts`. Replace the app's record fetching with `listRecords`,
@@ -55,8 +58,10 @@ Follow these steps in order; each has a check.
 3. **Markup.** In each component that shows a record:
    `const x = editable('<schema>')`, then `{...x.record(rec)}` on the outermost element for that
    record and `{...x.field('<field>')}` on each element holding exactly one field's visible value.
-   Long text: `paragraphs(value)` as `<p>`s inside the field element. Images: on the `<img>`.
-   Don't mark invisible values (URLs, enums, alt text).
+   Long text: `paragraphs(value)` as `<p>`s inside the field element. Images: on the `<img>`, with
+   `src` and `alt` from `recordImage(data, tier)`, never from the raw field (it may be `{ src, alt }`
+   with a path relative to the site). Don't mark invisible values (URLs, enums, alt text) or rich
+   text and dates (SC Studio edits those in the rail).
    Check: `tsc --noEmit` passes (field names are typed).
 4. **Studio tags.** In the root layout: `metadata.other['sc:site'] = '<org>/<site>'` and
    `<script src={scConfig().bridge} defer />` in `<head>`.

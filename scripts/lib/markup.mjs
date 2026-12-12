@@ -3,7 +3,7 @@
  * the schemas: what `npm run check:editable` reports. Pure functions, no DOM library, so it runs
  * anywhere Node does (tests/markup.test.mjs).
  */
-import { editKind } from './schema.mjs';
+import { dataSchema, editKind } from './schema.mjs';
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const TAG = /<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
@@ -84,12 +84,16 @@ export function checkMarkup(scan, schemas, expectedSite) {
     }
     if (!r.fields.length) warnings.push(`${where}: no fields are marked, so it can only be edited in the rail.`);
     r.fields.forEach((f) => {
-      const prop = schema.properties?.[f.prop];
+      const prop = dataSchema(schema).properties?.[f.prop];
       if (!prop) {
         errors.push(`${where}: "${f.prop}" isn't a field of ${r.model}.`);
         return;
       }
       const kind = editKind(f.prop, prop);
+      if (kind === 'html') {
+        warnings.push(`${where}: "${f.prop}" is rich text. Don't mark it: SC Studio edits rich text in the rail, and editing it in place would drop its formatting.`);
+        return;
+      }
       if (f.type !== kind) warnings.push(`${where}: "${f.prop}" is marked "${f.type}" but the schema makes it "${kind}".`);
     });
   });

@@ -18,12 +18,13 @@ Two attributes, the same ones Universal Editor uses:
 generated schema module:
 
 ```tsx
-import { editable, paragraphs } from '@/lib/sc';
+import { editable, paragraphs, recordImage } from '@/lib/sc';
 
 const a = editable('wknd-adventure');
+const image = recordImage(data, tier); // { src, alt }
 
 <article {...a.record(adventure)}>
-  <img {...a.field('image')} src={data.image} alt={data.imageAlt ?? ''} />
+  <img {...a.field('image')} src={image.src} alt={image.alt} />
   <h3 {...a.field('headline')}>{data.headline}</h3>
   <div {...a.field('detail')}>
     {paragraphs(data.detail).map((p) => <p key={p}>{p}</p>)}
@@ -36,7 +37,7 @@ renders
 ```html
 <article data-content-path="/wknd-next/adventures/patagonia-w-trek" data-aue-model="wknd-adventure"
          data-aue-label="Patagonia W Trek">
-  <img data-aue-prop="image" data-aue-type="media" data-aue-label="Image URL" src="…" alt="…">
+  <img data-aue-prop="image" data-aue-type="media" data-aue-label="Image" src="…" alt="…">
   <h3 data-aue-prop="headline" data-aue-type="text" data-aue-label="Headline">Walk the W Circuit…</h3>
   <div data-aue-prop="detail" data-aue-type="richtext" data-aue-label="Detail"><p>Granite towers…</p></div>
 </article>
@@ -52,9 +53,14 @@ renders
   wraps the headline text and nothing else, so inline edits replace exactly that text.
 - **Long text:** render `paragraphs(value)` as `<p>`s inside the field element. A blank line in
   the record is a new paragraph, and SC Studio's inline editing keeps that shape.
-- **Images:** put `field('image')` on the `<img>` itself. SC Studio changes its `src` as the
-  author picks a new image.
-- **Values that aren't visible** (a URL, a layout choice, alt text): don't mark them. Authors
+- **Images:** put `field('image')` on the `<img>` itself. SC Studio changes its `src` and `alt` as
+  the author picks a new image. **Never put the field's value straight into `src`:** the
+  standard Image stores `{ src, alt }`, and an uploaded file's `src` is relative to the site
+  (`./media_….webp`), so the browser would load it from your app's host. `recordImage(data, tier)`
+  reads either shape (an older model's URL string too), resolves a relative path against the site on
+  the tier you are reading, and accepts https only. Use it for `og:image` and JSON-LD as well.
+- **Values that aren't visible** (a URL, a layout choice): don't mark them. Don't mark rich text
+  either: SC Studio edits it in the rail, because typing in place would drop its formatting. Authors
   edit them in SC Studio's rail after selecting the record.
 - **Links:** marking a link's text is fine (`<a href={data.ctaUrl} {...a.field('callToAction')}>`).
   In edit mode SC Studio stops clicks from navigating.
