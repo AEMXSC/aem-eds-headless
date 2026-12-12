@@ -5,9 +5,10 @@ Each item points to the chapter that explains it.
 
 ## Content model
 
-- [ ] One JSON Schema per kind of content; file name = schema name, lowercase with hyphens. [1]
+- [ ] One document schema (`{ metadata, data }`) per kind of content; file name = schema name, lowercase with hyphens. [1]
 - [ ] Every field has a `title` (it's the label authors see). [1]
-- [ ] Long text uses `"x-semantic-type": "long-text"`; images are named `image`, `heroImage`… with `"pattern": "^https://"`. [1]
+- [ ] Long text uses `"x-semantic-type": "long-text"`; images use the shared Image `$ref` (it stores `{ src, alt }`). [1]
+- [ ] Rich text (`"rich-text"`) and dates (`"format": "date"`) are edited in the rail, so they are not marked in the page. [1] [4]
 - [ ] Required fields are listed in `required`, so the form and the types agree. [1]
 - [ ] `npm run schemas` is rerun after every schema change (`--check` in CI). [1]
 
@@ -24,7 +25,7 @@ Each item points to the chapter that explains it.
 - [ ] Every element showing a record has `editable(schema).record(rec)`. [4]
 - [ ] Every visible field has `.field(name)` on the element that holds only that value. [4]
 - [ ] Long text renders as `<p>`s inside the field element. [4]
-- [ ] Images carry `.field('image')` on the `<img>` itself. [4]
+- [ ] Images carry `.field('image')` on the `<img>` itself, and `src`/`alt` come from `recordImage()`, never from the raw field. [4]
 - [ ] Invisible values (URLs, choices, alt text) are not marked; they're edited in the rail. [4]
 - [ ] `npm run check:editable` passes on every page type. [5]
 

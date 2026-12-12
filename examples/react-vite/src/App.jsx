@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 // the same helper as the Next.js app; copy it (and schemas.gen.ts) into your own src/lib
 import {
-  editable, listRecords, paragraphs, scConfig, tierOf,
+  editable, listRecords, paragraphs, recordImage, scConfig, tierOf,
 } from '../../../src/lib/sc.ts';
 
 // A browser app has no process.env: pass the values in (Vite exposes VITE_* variables)
@@ -32,9 +32,10 @@ export default function App() {
       <div className="grid">
         {adventures?.map((adventure) => {
           const { data } = adventure;
+          const image = recordImage(data, tier, config); // { src, alt }, whatever shape the record stores
           return (
             <article className="card" key={adventure.path} {...a.record(adventure)}>
-              {data.image ? <img {...a.field('image')} src={data.image} alt={data.imageAlt ?? ''} /> : null}
+              {image.src ? <img {...a.field('image')} src={image.src} alt={image.alt} /> : null}
               <div className="card-body">
                 {data.pretitle ? <p className="pretitle" {...a.field('pretitle')}>{data.pretitle}</p> : null}
                 <h2 {...a.field('headline')}>{data.headline}</h2>
