@@ -1,13 +1,16 @@
 import type { FieldNote } from '@/lib/content';
-import { editable, paragraphs } from '@/lib/sc';
+import {
+  editable, paragraphs, recordImage, type Tier,
+} from '@/lib/sc';
 
 const n = editable('wknd-field-note');
 
-export default function FieldNoteItem({ note }: { readonly note: FieldNote }) {
+export default function FieldNoteItem({ note, tier }: { readonly note: FieldNote; readonly tier: Tier }) {
   const { data } = note;
+  const image = recordImage(data, tier);
   return (
     <li className="note" {...n.record(note)}>
-      {data.image ? <img {...n.field('image')} src={data.image} alt={data.imageAlt ?? ''} loading="lazy" /> : null}
+      {image.src ? <img {...n.field('image')} src={image.src} alt={image.alt} loading="lazy" /> : null}
       <div className="note-body">
         <h3 {...n.field('headline')}>{data.headline}</h3>
         {data.main ? (

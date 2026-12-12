@@ -14,6 +14,7 @@
 import {
   SCHEMAS, type FieldInfo, type SchemaData, type SchemaName,
 } from './schemas.gen.ts';
+import { contentBase, imageOf, type ScImage } from './sc-image.ts';
 
 export type Tier = 'live' | 'preview';
 
@@ -215,6 +216,19 @@ export function editable<S extends SchemaName>(schema: S) {
       return { 'data-aue-prop': name, 'data-aue-type': info.kind, 'data-aue-label': info.label };
     },
   };
+}
+
+/**
+ * A record's image, ready for <img src alt>: its `image` field in either shape (a URL, or the
+ * standard Image { src, alt } with a path relative to the site), alt falling back to `imageAlt`.
+ */
+export function recordImage(
+  data: { readonly image?: unknown; readonly imageAlt?: string },
+  tier: Tier,
+  config: ScConfig = scConfig(),
+): ScImage {
+  const image = imageOf(data.image, contentBase(config.org, config.site, tier));
+  return image.src ? { src: image.src, alt: image.alt || data.imageAlt?.trim() || '' } : image;
 }
 
 /** Long text as authored: a blank line starts a new paragraph. Render each as a <p>. */
