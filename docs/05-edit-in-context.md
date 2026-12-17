@@ -34,10 +34,19 @@ export const metadata: Metadata = {
 
 // in <head>: SC Studio's bridge, inert unless the page is opened inside SC Studio
 <script src={sc.bridge} defer />
+// and da.live's form preview (public/da-preview.js), inert unless the page is opened inside da.live
+<script type="module" src="/da-preview.js" />
 ```
 
-That's all the app needs. Outside SC Studio the bridge returns straight away, so visitors are
-unaffected.
+That's all the app needs. Outside SC Studio and da.live both scripts return straight away, so
+visitors are unaffected.
+
+The second script lets the da.live form editor show the author's unsaved record in its Preview
+and Split views, without SC Studio. It trusts only `https://da.live`, answers its `sc:connect`
+with `sc:page { site }`, and puts each `sc:draft { org, site, path, data }` of this page's site into
+the fields of the record with that `data-content-path`, the same way the bridge does. The bridge
+ignores da.live and the script ignores SC Studio, so the two don't interfere. To preview in
+da.live, add the app's URL as a channel in the site's `channels` sheet.
 
 ## 2. Check the markup
 

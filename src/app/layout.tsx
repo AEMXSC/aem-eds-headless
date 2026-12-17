@@ -20,6 +20,8 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
       <head>
         {/* SC Studio's bridge: does nothing unless the page is opened inside SC Studio */}
         <script src={sc.bridge} defer />
+        {/* da.live's form preview: does nothing unless the page is opened inside da.live */}
+        <script type="module" src="/da-preview.js" />
       </head>
       <body>
         <header className="masthead">
